@@ -25,15 +25,15 @@ extern "C" {
 
 /** @brief UUID of the NUS Service. **/
 #define BT_UUID_NUS_VAL \
-	BT_UUID_128_ENCODE(0x6e400001, 0xb5a3, 0xf393, 0xe0a9, 0xe50e24dcca9e)
+	BT_UUID_128_ENCODE(0x6e40603c, 0xb574, 0x696c, 0x696b, 0x495345443c60)
 
 /** @brief UUID of the TX Characteristic. **/
 #define BT_UUID_NUS_TX_VAL \
-	BT_UUID_128_ENCODE(0x6e400003, 0xb5a3, 0xf393, 0xe0a9, 0xe50e24dcca9e)
+	BT_UUID_128_ENCODE(0x6e400003, 0xb574, 0x696c, 0x696b, 0x495345443c60)
 
 /** @brief UUID of the RX Characteristic. **/
 #define BT_UUID_NUS_RX_VAL \
-	BT_UUID_128_ENCODE(0x6e400002, 0xb5a3, 0xf393, 0xe0a9, 0xe50e24dcca9e)
+	BT_UUID_128_ENCODE(0x6e400002, 0xb574, 0x696c, 0x696b, 0x495345443c60)
 
 #define BT_UUID_NUS_SERVICE   BT_UUID_DECLARE_128(BT_UUID_NUS_VAL)
 #define BT_UUID_NUS_RX        BT_UUID_DECLARE_128(BT_UUID_NUS_RX_VAL)

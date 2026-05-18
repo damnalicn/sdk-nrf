@@ -11,6 +11,9 @@
 #include <bluetooth/services/nus.h>
 #include <zephyr/logging/log.h>
 
+extern uint8_t USER_BLE_Peripheral_Transmit_Data[247];
+extern uint8_t sizedata;
+
 LOG_MODULE_REGISTER(bt_nus, CONFIG_BT_NUS_LOG_LEVEL);
 
 static struct bt_nus_cb nus_cb;
@@ -52,33 +55,61 @@ static void on_sent(struct bt_conn *conn, void *user_data)
 		nus_cb.sent(conn);
 	}
 }
+static ssize_t nus_tx_read(struct bt_conn *conn,
+                           const struct bt_gatt_attr *attr,
+                           void *buf,
+                           uint16_t len,
+                           uint16_t offset)
+{
+    // BaÄŸlantÄ± sÄ±rasÄ±nda yolladÄ±ÄŸÄ±n ready message
+    const uint8_t *value = USER_BLE_Peripheral_Transmit_Data; // 16 byte hazÄ±r mesaj
+	uint16_t value_len = 16; 
+	for(int i = 0; i<247;i++)
+	{
+		if(USER_BLE_Peripheral_Transmit_Data[i] == 0 && USER_BLE_Peripheral_Transmit_Data[i+1] == 0 && USER_BLE_Peripheral_Transmit_Data[i]+1 == 0 )
+		{
+			value_len = i+1;
+		}
+	}
+    printk("BURDAN OKUDU \n");
 
+    return bt_gatt_attr_read(conn, attr, buf, len, offset,
+                             value, value_len);
+}
 /* UART Service Declaration */
 BT_GATT_SERVICE_DEFINE(nus_svc,
-BT_GATT_PRIMARY_SERVICE(BT_UUID_NUS_SERVICE),
-	BT_GATT_CHARACTERISTIC(BT_UUID_NUS_TX,
-			       BT_GATT_CHRC_NOTIFY,
+    BT_GATT_PRIMARY_SERVICE(BT_UUID_NUS_SERVICE),
+
+    /* TX : READ + NOTIFY */
+    BT_GATT_CHARACTERISTIC(BT_UUID_NUS_TX,
+        BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
 #ifdef CONFIG_BT_NUS_AUTHEN
-			       BT_GATT_PERM_READ_AUTHEN,
+        BT_GATT_PERM_READ_AUTHEN,
 #else
-			       BT_GATT_PERM_READ,
-#endif /* CONFIG_BT_NUS_AUTHEN */
-			       NULL, NULL, NULL),
-	BT_GATT_CCC(nus_ccc_cfg_changed,
+        BT_GATT_PERM_READ,
+#endif
+        nus_tx_read,   /* <-- BURASI */
+        NULL,
+        NULL),
+
+    BT_GATT_CCC(nus_ccc_cfg_changed,
 #ifdef CONFIG_BT_NUS_AUTHEN
-			       BT_GATT_PERM_READ_AUTHEN | BT_GATT_PERM_WRITE_AUTHEN),
+        BT_GATT_PERM_READ_AUTHEN | BT_GATT_PERM_WRITE_AUTHEN),
 #else
-			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
-#endif /* CONFIG_BT_NUS_AUTHEN */
-	BT_GATT_CHARACTERISTIC(BT_UUID_NUS_RX,
-			       BT_GATT_CHRC_WRITE |
-			       BT_GATT_CHRC_WRITE_WITHOUT_RESP,
+        BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
+#endif
+
+    /* RX : WRITE */
+    BT_GATT_CHARACTERISTIC(BT_UUID_NUS_RX,
+        BT_GATT_CHRC_WRITE | BT_GATT_CHRC_WRITE_WITHOUT_RESP,
 #ifdef CONFIG_BT_NUS_AUTHEN
-			       BT_GATT_PERM_READ_AUTHEN | BT_GATT_PERM_WRITE_AUTHEN,
+        BT_GATT_PERM_READ_AUTHEN | BT_GATT_PERM_WRITE_AUTHEN,
 #else
-			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE,
-#endif /* CONFIG_BT_NUS_AUTHEN */
-			       NULL, on_receive, NULL),
+        BT_GATT_PERM_READ | BT_GATT_PERM_WRITE,
+#endif
+        NULL,
+        on_receive,
+        NULL),
 );
 
 int bt_nus_init(struct bt_nus_cb *callbacks)
